@@ -3,10 +3,17 @@ import json
 from datetime import datetime
 import os
 from win11toast import toast
+import logging
 #import asyncio
 
 # current_date = "2026-12-12"
 # current_time = "08:00:00"
+
+logging.basicConfig(filename="logs_bg.log",
+                    format='%(asctime)s %(levelname)s: %(message)s',
+                    filemode='w', level=logging.ERROR)
+def log_error(error):
+    logging.exception("Exception occurred: %s", str(error))
 
 def get_name():
     with open("users.json", "r", encoding="utf-8") as fl:
@@ -103,15 +110,23 @@ def send_notifs(current_time, tasks_approx, tasks_precise, frequency):
 
 # #asyncio.run(main())
 
-username = get_name()
-current_date = datetime.now().date()
-current_date = str(current_date)
-current_time = datetime.now().time()
-current_time = f"{str(current_time)[:5]}:00"
-tasks_precise = []
-tasks_approx = []
+def main():
 
-check_json_precise(current_date, current_time, username, tasks_precise)
-frequency = check_json_approx(current_date, current_time, username, tasks_approx)
-frequency = match_dicts(frequency)
-send_notifs(current_time, tasks_approx, tasks_precise, frequency)
+    username = get_name()
+    current_date = datetime.now().date()
+    current_date = str(current_date)
+    current_time = datetime.now().time()
+    current_time = f"{str(current_time)[:5]}:00"
+    tasks_precise = []
+    tasks_approx = []
+
+    check_json_precise(current_date, current_time, username, tasks_precise)
+    frequency = check_json_approx(current_date, current_time, username, tasks_approx)
+    frequency = match_dicts(frequency)
+    send_notifs(current_time, tasks_approx, tasks_precise, frequency)
+
+try:
+    main()
+except FileNotFoundError as err:
+    log_error(err)
+    print("Please run the main program first.")

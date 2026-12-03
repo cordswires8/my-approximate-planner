@@ -3,6 +3,13 @@ import re
 import json
 from pathlib import Path
 import os
+import logging
+
+logging.basicConfig(filename="logs_main.log",
+                    format='%(asctime)s %(levelname)s: %(message)s',
+                    filemode='w', level=logging.ERROR)
+def log_error(error):
+    logging.exception("Exception occurred: %s", str(error))
 
 #timeframe dict templates
 every2hrs = {'00:00-02:00':None, '02:00-04:00':None, '04:00-06:00':None, '06:00-08:00':None, '08:00-10:00':None, '10:00-12:00':None, '12:00-14:00':None, '14:00-16:00':None, '16:00-18:00':None, '18:00-20:00':None, '20:00-22:00':None, '22:00-00:00':None}
@@ -43,9 +50,10 @@ def check_error_date(str):
         try: 
             datetime.strptime(str, "%d/%m/%Y").date()
             error+=1
-        except ValueError:
+        except ValueError as err:
             prPink("Please enter a real date.")
             str = input()
+            log_error(err)
 
     while datetime.strptime(str, "%d/%m/%Y") <= datetime.now():
         prPink("Please enter a valid future date.")
@@ -63,9 +71,10 @@ def check_error_time(str):
         try: 
             datetime.strptime(str, "%H:%M").date()
             error+=1
-        except ValueError:
+        except ValueError as err:
             prPink("Please enter real time.")
             str = input()
+            log_error(err)
 
     return str
 
@@ -184,12 +193,15 @@ def main():
                             json.dump(user_plans_approx, approx, indent=2)
                     except TypeError as err:
                         print("TypeError:", err)
+                        log_error(err)
         else:
             try:
                 with open("approx.json", "w", encoding="utf-8") as approx:
                     json.dump(user_plans_approx, approx, indent=2)
             except TypeError as err:
                 print("TypeError:", err)
+                log_error(err)
+
 
     write_json_approx(username, date, user_plans_approx, new_schedule)
     #print(Path("approx.json").read_text(encoding="utf-8"))
